@@ -21,10 +21,14 @@
             <span class="tag"> Class </span>
         </div>
 
-        <p><code>Material</code> holds the surface properties of a 3D model : its color, how it reacts to lighting, and whether it emits light of its own. Every <code>MeshRenderer</code> holds a <code>Material</code>, accessible through <code>GetMaterial()</code> and <code>SetMaterial()</code>.
+        <p><code>Material</code> holds the surface properties of a 3D model : its color, how it reacts to lighting, and whether it emits light of its own. Every <code>MeshRenderer</code> holds a <code>Material</code>,
+            accessible through <code>GetMaterial()</code>, <code>GetSharedMaterial()</code> and <code>SetMaterial()</code>(see the MeshRenderer page for the difference).
             <br><br> When <code>isLit</code> is true, <code>DiffuseColor</code>, <code>SpecularColor</code> and <code>Shininess</code> control how the Model reacts to the scene's lighting.
             When <code>isLit</code> is false, lighting is ignored and <code>Color</code> is used as a flat color.
-            <br> In both cases, <code>Color</code> is the base albedo of your material. <br> <br> If no Material is assigned to a MeshRenderer, the Engine's DefaultMaterial is used. It can be changed globally with <code>SetDefaultMaterial()</code>.
+            <br> In both cases, <code>Color</code> is the base albedo of your material.
+            <br><br><code>alphaCutoff</code> decides which pixels of the texture are cut out (fully transparent) : every pixel with an alpha below this value is not drawn, the others are drawn fully opaque. It's <code>0.5</code> by default,
+            for lit <b>and</b> unlit materials. Set it to <code>0</code> to disable the cutout, if your unlit texture uses soft transparency for example.
+            <br> <br> If no Material is assigned to a MeshRenderer, the Engine's DefaultMaterial is used. It can be changed globally with <code>SetDefaultMaterial()</code>.
         </p>
 
         <div class="code-block">
@@ -38,10 +42,10 @@ mat.SetDiffuseColor(Color.Red);
 mat.Shininess = 8f;
 crate.GetComponent&lt;MeshRenderer&gt;().SetMaterial(mat);
 
-<span class="cm">//Create an unlit Material, colored using tint</span>
+<span class="cm">//Create an unlit Material, colored using Color</span>
 Material unlitMat = new Material();
 unlitMat.isLit = false;
-unlitMat.tint = new Vector3(0.2f, 0.8f, 1f);
+unlitMat.Color = new Vector3(0.2f, 0.8f, 1f);
 
 <span class="cm">//Make an emissive Material</span>
 Material glowMat = new Material();
@@ -117,6 +121,11 @@ Material.SetDefaultMaterial(mat);</pre>
                 <td><span class="prop-name">EmissiveIntensity</span></td>
                 <td><span class="prop-type">float</span></td>
                 <td>Emissive intensity of the material, multiplies the emissive color</td>
+            </tr>
+            <tr>
+                <td><span class="prop-name">alphaCutoff</span></td>
+                <td><span class="prop-type">float</span></td>
+                <td>Pixels with an alpha below this value are cut out. Default 0.5, 0 disables the cutout. Used by every pass (base, lights and shadows)</td>
             </tr>
             </tbody>
         </table>

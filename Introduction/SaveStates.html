@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Savestates Crashes</title>
+    <title>SpeedrunTool &amp; Savestates</title>
     <base href="/Celeste3DEngineDocumentation/">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/x-icon" href="berry.ico">
@@ -15,7 +15,7 @@
 <div class="layout">
     <aside></aside>
     <main>
-        <h1>Savestates Crashes</h1>
+        <h1>SpeedrunTool &amp; Savestates</h1>
 
         <div class="page-meta">
             <span class="tag"> Guide </span>
@@ -23,71 +23,42 @@
 
         <div class="callout info">
             <div><code>SpeedrunTool</code> is one of the most widely used mods in the entire Celeste modding scene,
-                a huge number of your players will have it installed. If you skip this page, you may expect some of them to hit a crash when using states.</div>
+                a huge number of your players will have it installed. Since v1.3.0, the Engine handles it by itself, so there's nothing to set up anymore to prevent the crashes. This page is still worth reading,
+                it explains what works with states, what doesn't, and one habit to keep in your own code.</div>
         </div>
 
         <p> <code>SpeedrunTool</code> lets players save and reload the exact state of a room instantly, mid run. To do that, it deep clones every Entity in the room, field by field, so it can restore them later exactly as they were.
-            <br><br> Without going into technical detail, if any <code>UICanvas</code> in that scene has a <code>TextRenderer</code> on it, that <code>TextRenderer</code> relies on <code>FontStashSharp</code>,
-            an external library used to read and render custom fonts. It wasn't built with Celeste mods or being cloned like this in mind, and trying to deep clone it or clearing his references this way is what actually causes the problem.</p>
+            <br><br>The 3D scene holds a lot of objects that were never made to be cloned like this : audio from FNA, fonts from <code>FontStashSharp</code>, GPU resources...
+            Cloning them means two objects share the same native memory, and when one of them gets cleaned, the other one points to freed memory.
+            <br>And since <code>SpeedrunTool</code> 3.28.2, it even makes one clone of the whole level the first time a level loads, to warm up, before the player ever saves a state. So the crash could happen with F5, Return to Map, or just by entering the level.
+            <br><br>The Engine now tells <code>SpeedrunTool</code> to share all of its own objects (and the FNA audio and the libraries it embeds) instead of cloning them, so crashes doesn't happen anymore.</p>
 
         <div class="callout warn">
             <div>When this happens, it doesn't throw a normal exception you can read in the log, it hard crashes the game silently.
-                If you've ever seen a crash like this, this may be the reason.</div>
+                If you've ever seen a crash like this, this may be the reason. If it still happens to one of your players, check that you use at least version 1.3.0</div>
         </div>
 
         <hr class="divider">
 
-        <h2 class="noBorder"> How to prevent </h2>
+        <h2 class="noBorder"> What you don't need anymore</h2>
 
         <p>
-            <code>SpeedrunTool</code> exposes an official <code>ModInterop</code>, a way for other mods to talk to it without needing its assembly to compile or run. So you don't have to have the mod installed
-            to tell it to completely ignore a specific Entity, in this case, our loading mod.
+            If you followed the previous version of this page, you declared a <code>SpeedrunToolImports</code> class, filled it with <code>ModInterop()</code> in your <code>EverestModule</code>, and called
+            <code>IgnoreSaveState</code> in every constructor of your loading Entity. You can remove all of it, it's not needed to prevent the crash anymore. It doesn't break anything if you keep it though, so don't worry if your map is already published with it.
         </p>
 
-        <div class="callout info">
-            <div>The Engine already does exactly this internally for the <code>EngineEntity</code> itself. This page is about protecting your own loading Entity, <code>MySceneBuilder</code> in our tutorial, the one that actually holds the Scene to the Engine.</div>
-        </div>
+
+        <div>
+
+        <hr class="divider">
+
+        <h2 class="noBorder"> Ignoring one of your Entities </h2>
 
         <p>
-            First declare the import. This only needs to exist once, anywhere in your mod
-        </p>
-
-        <div class="code-block">
-            <div class="code-header">
-                <span class="code-lang">Declaring the SpeedrunTool import</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('pre').innerText)">Copier</button>
-            </div>
-            <pre>using MonoMod.ModInterop;
-
-[ModImportName("SpeedrunTool.SaveLoad")]
-internal static class SpeedrunToolImports
-{
-    public static Action&lt;Entity, bool&gt; IgnoreSaveState;
-}</pre>
-        </div>
-
-        <p>
-            From your own EverestModule, tell your mod to use the ModInterop
-        </p>
-
-        <div class="code-block">
-            <div class="code-header">
-                <span class="code-lang">Filling the import in your EverestModule</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('pre').innerText)">Copier</button>
-            </div>
-            <pre>public class MyModModule : EverestModule
-{
-    ...
-    public override void Load()
-    {
-        ...
-        typeof(SpeedrunToolImports).ModInterop();
-    }
-}</pre>
-        </div>
-
-        <p>
-            And finally, use and invoke it in every of your Entity's constructors
+            You don't need it for the crash anymore, but you may still want <code>SpeedrunTool</code> to completely ignore one of your own Entities. For example your loading Entity, so a load state never removes and re-adds it,
+            and never fires its <code>Removed</code> (where you unsubscribe from <code>OnEngineLoad</code>) when the player didn't actually leave the room.
+            <br><br>The Engine exposes <code>SaveStatesHelper.IgnoreSaveState</code> for that. It talks to <code>SpeedrunTool</code> for you, so you don't need your own <code>ModInterop</code> import, and it does nothing if the player doesn't have <code>SpeedrunTool</code> installed.
+            You never need to add it as a dependency in your <code>everest.yaml</code>.
         </p>
 
         <div class="code-block">
@@ -95,30 +66,77 @@ internal static class SpeedrunToolImports
                 <span class="code-lang">Making MySceneBuilder invisible to SpeedrunTool</span>
                 <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('pre').innerText)">Copier</button>
             </div>
-            <pre>public MySceneBuilder(EntityData data, Vector2 offset) : base(data.Position + offset)
+            <pre>[CustomEntity("mymod/sceneBuilder")]
+public class MySceneBuilder : Entity
 {
-    <span class="cm">//Tells SpeedrunTool to leave this Entity alone entirely, if it's installed</span>
-    SpeedrunToolImports.IgnoreSaveState?.Invoke(this, true);
+    <span class="cm">//Lönn constructor</span>
+    public MySceneBuilder(EntityData data, Vector2 offset) : base(data.Position + offset)
+    {
+        <span class="cm">//Tells SpeedrunTool to leave this Entity alone entirely, if it's installed. Does nothing otherwise</span>
+        SaveStatesHelper.IgnoreSaveState(this);
 
-    EngineEntity.OnEngineLoad += OnEngineLoad;
+        EngineEntity.OnEngineLoad += OnEngineLoad;
+    }
+
+    <span class="cm">//Constructor used by the EngineCallbacks when the engine rebuilds itself (see Engine Persistence)</span>
+    public MySceneBuilder() : base(Vector2.Zero)
+    {
+        <span class="cm">//Not mandatory since this one may never be added to the Celeste Scene, but it's a good habit</span>
+        SaveStatesHelper.IgnoreSaveState(this);
+    }
+
+    ...
+
+    <span class="cm">//Thanks to IgnoreSaveState, these are only called when the player really leaves the room or the level</span>
+    public override void Removed(Scene s)
+    {
+        base.Removed(s);
+        EngineEntity.OnEngineLoad -= OnEngineLoad;
+    }
+
+    public override void SceneEnd(Scene s)
+    {
+        base.SceneEnd(s);
+        EngineEntity.OnEngineLoad -= OnEngineLoad;
+    }
 }</pre>
         </div>
 
-        <p>The second parameter, <code>true</code>, prevents your Entity's <code>Added</code> and <code>Removed</code> from firing during the brief remove and re-add SpeedrunTool does internally.
-            Since <code>MySceneBuilder</code> unsubscribes from <code>OnEngineLoad</code> in Removed, you don't want that triggered by a save state load that has nothing to do with actually leaving the room, so be sure
-            to pass <code>true</code> as the second parameter.</p>
-
         <div class="callout info">
-            <div>The <b>?</b> in <code>?.Invoke</code> matters, <code>IgnoreSaveState</code> stays null if the player doesn't have SpeedrunTool installed, <code>ModInterop()</code> only fills it in when the target mod is actually present.
-                This keeps <code>SpeedrunTools</code> a soft, optional interaction, you never need to add it as a dependency in your <code>everest.yaml</code>.</div>
+            <div>The second parameter, <code>ignore</code>, is <code>true</code> by default. Call <code>SaveStatesHelper.IgnoreSaveState(this, false)</code> if you ever want <code>SpeedrunTool</code> to handle this Entity normally again.</div>
         </div>
 
+        <hr class="divider">
 
+        <h2 class="noBorder"> Avoid static fields in your Celeste Entities </h2>
 
-
+        <p>
+            One thing <code>SpeedrunTool</code> also does is saving and restoring the <b>static</b> fields of every class that inherits from <code>Entity</code>, <code>Component</code> or <code>Renderer</code> (the Celeste classes).
+            So if you keep something like a static instance or a static counter in your Entity, a load state will put back the old value, while the 3D scene itself didn't move. Your code then points to an object that doesn't exist anymore, or thinks something already happened.
+            <br>The Engine now keeps all its global state in a separate static class, and you should do the same in your own code.
+        </p>
 
         <div class="callout info">
-            <div>Even if your second constructor used for the <code>EngineCallbacks</code> never ends adding the Entity to the Celeste Scene, it still is a good habit of preventing <code>SpeedrunTools</code> to detect the entity in every constructor, just in case.</div>
+            <div>Non-static fields are not a problem, and static fields in your <code>Behaviour</code> or any custom classes neither, they don't inherit from <code>Entity</code>, <code>Component</code> or <code>Renderer</code>.
+                It's only about the Celeste/Monocle classes.</div>
+        </div>
+
+        <hr class="divider">
+
+        <h2 class="noBorder"> Engine "state" limitation </h2>
+
+        <p>
+            The game doesn't crash anymore, but states are still not a "rewind" button for the 3D scene. Since the Engine asks <code>SpeedrunTool</code> to share its objects instead of cloning them,
+            loading a state doesn't put your 3D scene back how it was when the state was saved.
+            The Celeste part of the room (Madeline, the room entities) is restored normally.
+            <br><br>If your 3D game needs to go back to a known state, the simplest is to reload the room with F5 (or to rebuild your scene yourself), exactly like a death does with a non-persistent engine.
+        </p>
+
+        <div class="callout warn">
+            <div>With a non-persistent engine, loading a state that was saved in another room is not supported, the engine won't be recreated in the room you come back to.
+                If your players are likely to use states across rooms (speedrun maps for example), use a <code>persistent</code> engine, or tell them to press F5 to reload the room.</div>
+        </div>
+
         </div>
 
     </main>

@@ -22,6 +22,7 @@
             <span class="tag"> Static </span>
         </div>
 
+
         <p><code>EnginePaths</code> is where the Engine keeps track of which folders your content lives in, models, textures, exports, fonts and audio.
             Every system that loads an asset by name (<code>MeshRenderer</code>, <code>AudioSource</code>, the font loader, etc) starts reading from <code>EnginePaths</code> to figure out where to actually look for it.
         </p>
@@ -76,9 +77,13 @@ EnginePaths.SetAllPaths(strBase+"Models/MyMap/Eylstar", "", "", strBase+"Fonts/M
 
         <p>
             Models, textures, exports and audio are all loaded lazily, on demand, the first time something actually asks for a specific one by name. Fonts don't work that way.
-            The moment a fonts path is set, whether through <code>EngineEntity</code>'s own startup or through <code>SetFontsPath()</code> or <code>SetAllPaths()</code>, the Engine immediately scans that entire folder and loads every <code>.ttf</code> and <code>.otf</code> file it finds in it, indexed by file name.
+            The moment a fonts path is set, whether through <code>EngineEntity</code>'s own startup or through <code>SetFontsPath()</code> or <code>SetAllPaths()</code>,
+            the Engine immediately scans that entire folder and loads every <code>.ttf</code> and <code>.otf</code> file it finds in it, indexed by file name(without the extension).
+            <br><br>Fonts placed in a subfolder of your fonts folder are indexed with their subfolder : <code>Fonts/MyMap/MyName/Pixel/MyFont.ttf</code> is named <code>"Pixel/MyFont"</code>, not <code>"MyFont"</code> anymore.
+            Fonts at the root of your fonts folder don't change. This way two fonts with the same file name in different subfolders don't conflict.
             <br><br> This is why <code>SetFontsPath()</code> is the only individual setter with a side effect, setting it doesn't just remember the path, it triggers loading right away. The other four setters, <code>SetModelsPath()</code>, <code>SetTexturesPath()</code>, <code>SetExportsPath()</code> and <code>SetAudioPath()</code>, only update the stored path, nothing gets loaded until something actually references a file from it.
         </p>
+
 
         <hr class="divider">
 

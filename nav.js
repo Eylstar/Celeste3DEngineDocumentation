@@ -3,7 +3,7 @@ const SITE = {
     name:    "Celeste",
     nameAccent: "3D",
     name2: "Engine",
-    version: "v1.2.0",
+    version: 'v1.3.0',
     base: ""
 }
 
@@ -14,7 +14,7 @@ const NAV = [
             { label: "What is Celeste3DEngine",   href: "index.html" },
             { label: "Your first Project",   href: "Introduction/Introduction.html" },
             { label: "Engine Persistence",   href: "Introduction/Persistence.html" },
-            { label: "Prevent Savestate Crashes",   href: "Introduction/SaveStates.html" },
+            { label: 'SpeedrunTool &amp; Savestates',   href: "Introduction/SaveStates.html" },
             { label: "Blender Add-On",   href: "Introduction/BlenderAddon.html" },
         ]
     },

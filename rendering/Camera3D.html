@@ -23,7 +23,9 @@
         </div>
 
         <p><code>Camera3D</code> inherits from <code>GameObject</code>, so it has a <code>Transform</code>, a name, and works like any other object in the Scene. What sets it apart is that it computes its view and projection matrices every frame.
-            <br><br> Adding a <code>Camera3D</code> to the scene isn't enough on its own to render anything through it, you also need to set it as the active one with <code>Scene3D.SetMainCamera()</code>. <br><br>If no camera was set before the scene loads, the Scene creates a default one itself.
+            <br><br> Adding a <code>Camera3D</code> to the scene isn't enough on its own to render anything through it, you also need to set it as the active one with <code>Scene3D.SetMainCamera()</code>.
+            <br><br>If no camera was set before the scene loads, the Scene creates a default one itself.
+            <br>If the main camera gets destroyed, the scene simply stops being drawn until you set a new main camera.
         </p>
 
         <div class="code-block">
@@ -47,6 +49,13 @@ cam.transform.LookAt(Vector3.Zero);</pre>
         <div class="callout info">
             <div>Only one <code>Camera3D</code> can be set as <code>MainCamera</code>, but the scene can contains as many cameras as you want. Swapping at runtime beetween multiple <code>Camera3D</code> can be useful to switch beetween different point of views / create cinematics.</div>
         </div>
+
+        <hr class="divider">
+
+        <h2 class="noBorder"> Orthographic Camera </h2>
+
+        <p>By default a <code>Camera3D</code> uses a perspective projection, objects further away look smaller. Setting <code>isOrthographic</code> to true switches it to an orthographic projection, changing the view to being Isometric.
+            <br><br>In orthographic mode, <code>FOV</code> is ignored and <code>OrthographicSize</code> is used instead, it's the height of the view in world units (10 by default).</p>
 
         <hr class="divider">
 
@@ -95,6 +104,16 @@ cam.transform.LookAt(Vector3.Zero);</pre>
                 <td><span class="prop-name">FOV</span></td>
                 <td><span class="prop-type">float</span></td>
                 <td>Field of view, in degrees</td>
+            </tr>
+            <tr>
+                <td><span class="prop-name">isOrthographic</span></td>
+                <td><span class="prop-type">bool</span></td>
+                <td>Whether this camera uses an orthographic projection instead of a perspective one, default false</td>
+            </tr>
+            <tr>
+                <td><span class="prop-name">OrthographicSize</span></td>
+                <td><span class="prop-type">float</span></td>
+                <td>Height of the orthographic view in world units, default 10. Only used when isOrthographic is true</td>
             </tr>
             <tr>
                 <td><span class="prop-name">Near</span></td>

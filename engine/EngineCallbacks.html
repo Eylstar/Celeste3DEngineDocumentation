@@ -110,7 +110,7 @@ public class MySceneBuilder : Entity
     }
 
     <span class="cm">//The respawn path, called directly by EnsureEngine, no Entity involved at all</span>
-    public static void OnRespawn(EngineEntity engine, Level level)
+    public static void OnRebuild(EngineEntity engine, Level level)
     {
         BuildScene(engine, level);
     }

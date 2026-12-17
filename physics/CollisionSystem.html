@@ -22,6 +22,7 @@
             <span class="tag"> Internal </span>
         </div>
 
+
         <p>The <code>CollisionSystem</code> is what actually detects and resolves collisions for a Scene, but unlike <code>Renderer3D</code> you never get a reference to it, it's fully internal. This page exists to explain how it works, so <code>Collider3D</code>, <code>CollisionDetector</code> and <code>RayCast</code> make sense once you start using them.
         </p>
 
@@ -86,8 +87,9 @@ wallCol.onCollision += (det) => Logger.Info("Game", $"{det.gameObject.name} bump
         <h2 class="noBorder"> Dirty Flags and Caching </h2>
 
         <p>
-            Colliders aren't reinserted into the grid every frame, they stay in their cells until something marks them dirty. Moving, rotating or scaling a GameObject through its <code>Transform</code> does this automatically, so does toggling a Collider3D's <code>enabled</code> or changing its <code>CenterOffset</code>.
-            <code>BoxCollider3D</code>'s own <code>size</code> and <code>rotation</code> properties do it too. Only dirty colliders get their grid position and shape cache recalculated each frame.
+            Colliders aren't reinserted into the grid every frame, they stay in their cells until something marks them dirty. Moving, rotating or scaling a GameObject through its <code>Transform</code> does this automatically, so does toggling a Collider3D's<code>enabled</code> or changing its <code>CenterOffset</code>.
+            <code>BoxCollider3D</code>'s own <code>size</code> and <code>rotation</code> properties do it too, and so does <code>SphereCollider3D.radius</code>.
+            <br>Only dirty colliders get their grid position and shape cache recalculated each frame.<br>Colliders and detectors on a disabled GameObject are ignored completely, by the collisions and by the raycasts.
         </p>
 
         <div class="callout warn">

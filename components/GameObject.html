@@ -29,7 +29,8 @@
         </p>
 
         <div class="callout warn">
-            <div>Destroying the GameObject removes it from the scene and all his references will return a null pointer. Always check if the object isn't destroyed with <code>GameObject.IsDestroyed</code> before using and getting references.</div>
+            <div>Destroying the GameObject flags it as destroyed right away, and it is removed from the scene list at the end of the frame. Its components references are cleaned, so using them will give you null references.
+                Always check if the object is valid before using it, with <code>if (myObject)</code>, which is false if the object is null <b>or</b> destroyed. You can simply use <code>GameObject.IsDestroyed</code> too.</div>
         </div>
 
         <div class="code-block">
@@ -57,21 +58,26 @@ ball.Destroy();</pre>
             Every function in the object cycle will call the same function in every of its components (see the part below).
         <br><br> <code>Added</code> is called at the exact moment the <code>GameObject</code> is added to the scene with <code>Scene3D.AddGameObject</code>, regardless of if it's before or after the scene initialization itself.
         Use scene references with caution in <code>Added</code>, if they are not instantiated you will get a null reference.<br><br>
-            <code>Start</code> will always be called after <code>Added</code>. It will be called at the scene initialization for objects added before it, and for objects added while the scene is running, <code>Start</code> is called one frame after.
+            <code>Start</code> will always be called after <code>Added</code>. It will be called at the scene initialization for objects added before it, and for objects added while the scene is running, <code>Start</code> is called on the next frame.
+            If the object is disabled when it should start, <code>Start</code> waits and is called on the first frame the object is enabled.
         <br><br><code>Update</code> and <code>Render</code> will be called by the scene same functions at the same time, only after <code>Start</code> is called on the object.
         <br><br> <code>Removed</code> will be called right after <code>GameObject.Destroy</code> is called.
+        <br><br> The object's components follow the same cycle. A <code>Behaviour</code> added to an object that is already in a scene gets its <code>Added</code> right away, and a <code>Behaviour</code> removed with
+            <code>RemoveComponent</code>, <code>RemoveFirstFoundComponent</code> or <code>RemoveAllComponents</code> gets its <code>Removed</code>, exactly once.
             <br><br> To resume, <code>Added</code> at the moment the object is added, <code>Start</code> right after if the scene is started, and then <code>Update</code> and <code>Render</code> each frame after that.
         </p>
 
         <div class="callout warn">
-            <div>If <code>enabled</code> is set to false, <code>Start</code> and <code>Update</code> functions of the object will not be called. <code>Added</code> and <code>Destroy</code>/<code>Removed</code> still works as intended.</div>
+            <div>If <code>enabled</code> is set to false, <code>Start</code> and <code>Update</code> functions of the object will not be called, it's fully inactive. No <code>Render</code> on its Behaviours, its model is not drawn, it's ignored by the collisions and the raycasts,
+                and its <code>CollisionDetector</code> leave the triggers they were in (<code>OnTriggerExit</code> is called)</ins>. <code>Added</code> and <code>Destroy</code>/<code>Removed</code> still works as intended.</div>
         </div>
 
         <hr class="divider">
 
         <h2 class="noBorder"> Components </h2>
 
-        <p>A <code>GameObject</code> by itself can't do much. To fully use your objects, you need to add Components to them. <br> There is three types of Components a <code>GameObject</code> can hold : a <code>MeshRenderer</code>, a <code>Collider</code>/<code>CollisionDetector</code> and any <code>Behaviour</code> inherited class.
+        <p>A <code>GameObject</code> by itself can't do much. To fully use your objects, you need to add Components to them. <br> There is three types of Components a <code>GameObject</code> can hold :
+            a <code>MeshRenderer</code>, a <code>Collider</code>/<code>CollisionDetector</code> and any <code>Behaviour</code> inherited class.
         <br><br> The <code>MeshRenderer</code> is the only Component that can be present only once in a <code>GameObject</code>. (Adding another will simply override the previous one).
             It's mandatory to make the object be able to hold a 3D Mesh and display it in the scenery.
             <br><br> <code>Collider</code> and <code>CollisionDetector</code> components are used to make the object behave physically in the scenery (it doesn't need to have a <code>MeshRenderer</code>, for example for Triggers).
@@ -254,7 +260,7 @@ myScene.AddGameObject(marker);</pre>
             <tr>
                 <td><span class="prop-name">Destroy()</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Destroys this GameObject and removes it from the scene. All references to it will return null afterwards</td>
+                <td>Destroys this GameObject and removes it from the scene at the end of the frame. All its  references will return null afterwards</td>
             </tr>
             <tr>
                 <td><span class="prop-name">SetTransform(Transform t)</span></td>
@@ -279,7 +285,7 @@ myScene.AddGameObject(marker);</pre>
             <tr>
                 <td><span class="prop-name">RemoveComponent&lt;T&gt;(T t)</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Removes the given component instance from this GameObject, if found</td>
+                <td>Removes the given component instance from this GameObject, if found. Calls Removed() on a Behaviour</td>
             </tr>
             <tr>
                 <td><span class="prop-name">RemoveFirstFoundComponent&lt;T&gt;()</span></td>
@@ -309,7 +315,7 @@ myScene.AddGameObject(marker);</pre>
             <tr>
                 <td><span class="prop-name">GetPositionLastFrame()</span></td>
                 <td><span class="prop-type">Vector3</span></td>
-                <td>Returns the world position this GameObject had at the end of the previous frame's Update</td>
+                <td>Returns the world position this GameObject had at the end of the previous frame.</td>
             </tr>
             </tbody>
         </table>

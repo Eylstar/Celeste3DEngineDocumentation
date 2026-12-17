@@ -25,6 +25,8 @@
 
         <p><code>Light</code> is the abstract base class for every light source in the Scene, it inherits from <code>GameObject</code>. You never create a <code>Light</code> directly, you create either a <code>PointLight</code> or a <code>ConeLight</code>, the two types the Engine currently supports.
             <br><br> Lights are invisible on their own, they only affect <code>MeshRenderers</code> whose Material has <code>isLit</code> set to true. Adding a Light to the Scene with <code>AddGameObject()</code> is all it takes to make it active, unlike a Camera it doesn't need to be set as anything, it registers and unregisters itself with the Renderer automatically.
+            <br><br>The light of a <code>PointLight</code> or a <code>ConeLight</code> is multiplied by the surface it touches : its texture, its Material <code>Color</code> and <code>DiffuseColor</code>.
+            Several lights on the same surface add up one by one, and they fade into the fog with the distance like the rest of the scene. Disabling a Light (<code>enabled = false</code>) turns it off.
         </p>
 
         <div class="code-block">
@@ -40,8 +42,42 @@ myScene.AddGameObject(lamp);
 ConeLight spot = new ConeLight(new Vector3(0f, 6f, 0f), Color.White, 1.5f, 15f, 45f);
 spot.transform.LookAt(Vector3.Zero);
 spot.CastsShadows = true;
-myScene.AddGameObject(spot);</pre>
+myScene.AddGameObject(spot);
+
+
+
+<span class="cm">//A flickering campfire light (with use of Behaviour)</span>
+PointLight fire = new PointLight(new Vector3(4f, 0.8f, 3f), new Color(1f, 0.55f, 0.2f), 1f, 6f);
+fire.AddComponent(new Flicker());
+myScene.AddGameObject(fire);
+
+...
+
+public class Flicker : Behaviour
+{
+    public float baseIntensity;
+    public float amount = 0.25f;
+    public float speed = 12f;
+    Light light;
+
+    public override void Start()
+    {
+        base.Start();
+        light = gameObject as Light;
+        baseIntensity = light.intensity;
+    }
+
+    public override void Update(float deltaTime)
+    {
+        base.Update(deltaTime);
+        float t = scene.ElapsedTime * speed;
+        float noise = (float)(Math.Sin(t) * 0.5 + Math.Sin(t * 2.3f) * 0.3 + Math.Sin(t * 5.7f) * 0.2);
+        light.intensity = baseIntensity + noise * amount;
+    }
+}
+</pre>
         </div>
+
 
         <hr class="divider">
 
@@ -117,7 +153,7 @@ myScene.AddGameObject(spot);</pre>
         <p>
             A <code>ConeLight</code> shines in a cone shape along its forward direction, like a spotlight or a flashlight. Its constructor only takes a position, so to aim it somewhere you need to set its rotation afterwards, with <code>transform.LookAt()</code> or <code>transform.SetRotation()</code>.
             <br><br> <code>Angle</code> is the full width of the cone, in degrees.<br>
-            <code>SpotFalloff</code>controls how much the light fades out gradually toward the edge of the cone. 0 = no falloff, 1 = full falloff.
+            <code>SpotFalloff</code>controls how much the light fades out gradually toward the edge of the cone. 0 = no falloff, 1 = full falloff, default 0.5.
             <br><code>ShadowDistanceAttenuation</code>Controls how quickly the shadow's edge softens with distance. 1 = normal, higher values = faster fade, default at 1.5. This is additive with the global shadow softness parameter.
         </p>
 

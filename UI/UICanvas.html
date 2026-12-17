@@ -54,6 +54,16 @@
                 world canvas to render above everything in your scene while being not in Overlay mode, you can change <code>isRendererInForeground</code>.</div>
         </div>
 
+        <div>
+        <h3> HD text in pixel mode </h3>
+
+        <p>
+            In pixel mode (HD mode off, see <code>Renderer3D</code>), a WorldSpace Canvas is rendered at Celeste's resolution like the rest of the 3D scene, 320x180. That's what you want for a pixel art look, but a small text quickly becomes unreadable.
+            <br>Setting <code>renderInHD</code> to true on a WorldSpace Canvas draws it at the full window resolution instead, on top of the pixel art scene. The text stays perfectly sharp, but since it's drawn over the scene, it's not hidden by the models in front of it anymore.
+            This option does nothing in HD mode, everything is already in full resolution.
+        </p>
+        </div>
+
         <hr class="divider">
 
         <h2 class="noBorder"> Adding Content </h2>
@@ -133,6 +143,16 @@ nameplateCanvas.AddUISprite(skullIcon);</pre>
                 <td><span class="prop-name">isRendererInForeground</span></td>
                 <td><span class="prop-type">bool</span></td>
                 <td>Only active if the canvasType is WorldSpace. Decides wether this should be drawn in the world or foreground render target. Default false</td>
+            </tr>
+            <tr class>
+                <td><span class="prop-name">renderInHD</span></td>
+                <td><span class="prop-type">bool</span></td>
+                <td>Pixel mode and WorldSpace only. Draws this Canvas at full resolution over the scene instead of at Celeste's resolution. Default false</td>
+            </tr>
+            <tr class>
+                <td><span class="prop-name">enabled</span></td>
+                <td><span class="prop-type">bool</span></td>
+                <td>Inherited from GameObject. A disabled Canvas is not drawn</td>
             </tr>
             </tbody>
         </table>

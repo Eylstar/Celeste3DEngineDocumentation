@@ -21,6 +21,7 @@
             <span class="tag"> Guide </span>
         </div>
 
+
         <p>
             <code>Celeste3DEngine</code> is a full 3D rendering and gameplay engine, running inside Celeste itself.
             Models, lighting, shadows, physics, UI, all of it, drawn on top of, behind, or entirely in place of Celeste's own 2D rendering.
@@ -41,6 +42,7 @@
         <p>
             Models load from both <code>GLTF</code> or <code>OBJ</code>, with skinned animation support for GLTF.
             <br>Scenes are lit with one directional light and any number of Scene <code>Light</code>, with real time shadows and tunable <code>LightingSettings</code>.
+            <br>Cameras can be perspective or orthographic, and the rendering can be done in HD or in Celeste's native pixel art resolution.
             <br>Physics comes from a <code>CollisionSystem</code> (box and sphere colliders, collision or trigger events) alongside <code>RayCasts</code>.
             <br>UI rendering supports two types of <code>UICanvas</code>, screen space HUD or World panels that live directly in the 3D world.
             <br>The Engine also supports custom fonts, custom audio source with 3D spatialization, and a persistence system that lets a scene survive Celeste room transitions.
@@ -49,7 +51,7 @@
         <div class="img-block">
             <img src="Introduction/world.png" alt="A scene using both foreground and background layers">
         </div>
-        <div class="img-caption">A 3D overworld scene with a skinned and animated character, fog and realtime shadows, in HD rendering</div>
+        <div class="img-caption">A 3D Scene with different shapes, materials, colliders, models and lighting settings.</div>
 
         <p>If you don't plan on making a fully 3D game, the engine can also be integrated directly into the Celeste rendering, for things like custom decoration or 3D background.</p>
 
@@ -71,7 +73,8 @@
 
         <p>
             A few things are worth to know before going in, each with its own dedicated page. Persistence across rooms and across a Save and Quit are two different problems, covered in <code>Engine Persistence</code>.
-            <br>And <code>SpeedrunTool</code>, one of the most commonly installed Celeste mods, can crash the game if your scene isn't set up to be ignored by the save states, covered in full in <code>Prevent Savestate Crashes</code>, worth reading before you ship anything.
+            <br><code>SpeedrunTool</code>, one of the most commonly installed Celeste mods, doesn't rewind your 3D scene state, and it can mess some of your custom Entities.
+            Everything is covered in <code>SpeedrunTool &amp; Savestates</code>, worth reading before you ship anything.</ins>
         </p>
 
         <hr class="divider">

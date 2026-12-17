@@ -21,10 +21,10 @@
             <span class="tag"> Guide </span>
         </div>
 
+
         <p>
             This little tutorial walks through everything you need to know to get a 3D scene showing up in <code>Celeste</code>.
-            From loading the <code>EngineEntity</code>, building a scene, adding your own logic and UI to it. <br>An explanation of the persistence logic of the engine, and on how to prevent <code>SpeedrunTools</code>
-            to make your game crash are in separate pages. It is recommended to follow this tutorial before going to see them.
+            From loading the <code>EngineEntity</code>, building a scene, adding your own logic and UI to it. <br>An explanation of the persistence logic of the engine, and what you need to know about <code>SpeedrunTool</code> and its savestates are in separate pages. It is recommended to follow this tutorial before going to see them.
         </p>
 
         <h2 class="noBorder">Summary :</h2>
@@ -38,7 +38,7 @@
             <br><h4><a href="Introduction/Introduction.html#6">6. Simple Physics Collisions and Detections</a></h4>
             <br><h4><a href="Introduction/Introduction.html#7">7. Adding UI</a></h4>
             <br><h4><a href="Introduction/Persistence.html">8. Engine Persistence</a></h4>
-            <br><h4><a href="Introduction/SaveStates.html">9. Prevent Savestates crashes</a></h4>
+            <br><h4><a href="Introduction/SaveStates.html">9. SpeedrunTool &amp; Savestates</a></h4>
 
 
         </p>
@@ -93,6 +93,7 @@
         <p>
             You can also say if you want the engine to be <code>persistent</code> or not (more information at the end of this tutorial).
             If you want to use the engine in multiple rooms, you should set it as persistent, otherwise it will be destroyed when leaving the room and rebuilt when coming back.
+            Just know that a non-persistent engine is also fully reloaded when the player dies.)
             <br><br>
             Once placed in a room, the Engine doesn't build anything on its own, it just loads itself and waits. You need to create your own <code>CustomEntity</code> with a lua file to place it in Lonn to use the Engine.
             <br><br>Your own code hooks into the engine with <code>EngineEntity.OnEngineLoad</code>, usually subscribed from the constructor of your custom Entity placed in the same room.
@@ -119,7 +120,7 @@ public class MySceneBuilder : Entity
         <span class="cm">// All the scene creation can happen here</span>
     }
 
-    <span class="cm">//Don't forget to unsubscribe from events</span>
+    <span class="cm">//Don't forget to unsubscribe from events, the Engine never clears OnEngineLoad itself</span>
     public override void Removed(Scene s)
     {
         base.Removed(s);
@@ -201,7 +202,7 @@ public class MySceneBuilder : Entity
         <p>Now that the scene is loaded and functional, it's time to load our own models to customize it. I've used this free Strawberry model here : <a href="https://sketchfab.com/3d-models/strawberry-f3d2acff04624141831326cd88a687b0">link.</a>
         Download the .glb version and put it inside your Models folder.
         <br><br> Now to load the model, we need to create a custom <code>MeshRenderer</code> with the data. Since it's a GLB model, only the model name (without extension) needs to be passed to the <code>MeshRenderer</code>.
-            If you want to use a OBJ mode, you'd need a spearate texture in your texture folder and give them both to the <code>MeshRenderer</code>. More info on its documentation page.
+            If you want to use a OBJ model, you'd need a spearate texture in your texture folder and give them both to the <code>MeshRenderer</code> (more info on its documentation page). And finally, like any other component, add the <code>MeshRenderer</code> to the berry  GameObject.
         </p>
 
         <div class="code-block">
@@ -325,7 +326,7 @@ void OnEngineLoad(EngineEntity engine, Scene scene)
     BoxCollider3D wallCollider = new BoxCollider3D(Vector3.One, Vector3.Zero, Vector3.Zero);
     wall.AddComponent(wallCollider);
 
-    BoxCollider3D cubeTriggerCollider = new BoxCollider3D(Vector3.One, Vector3.Zero, Vector3.Zero, true);
+    BoxCollider3D cubeTriggerCollider = new BoxCollider3D(Vector3.One, Vector3.Zero, Vector3.Zero, isTrigger:true);
     cube.AddComponent(cubeTriggerCollider);
 
     <span class="cm">//Enables drawing the colliders into the scene</span>
@@ -346,8 +347,8 @@ void OnEngineLoad(EngineEntity engine, Scene scene)
         </div>
 
         <p>
-            But only doing this don't allow collisions for the berry itself, and we can't just add a <code>SphereCollider3D</code>, colliders don't interacts with other colliders. (see <code>CollisionSystem</code>). We need to add one (or multiple) <code>CollisionDetector</code>
-            to our objects. Here, since the berry has a volume and a detector is a single point in space, we add 4 <code>CollisionDetector</code> (up, front, left and right) to the berry to register its collisions.
+            But only doing this doesn't allow collisions for the berry itself, and we can't just add a <code>SphereCollider3D</code>, colliders don't interacts with other colliders. (see <code>CollisionSystem</code>). We need to add one (or multiple) <code>CollisionDetector</code>
+            to our objects. Here, since the berry has a volume and a detector is a single point in space, we add 4 <code>CollisionDetector</code> (front, left, back and right) to the berry to register its collisions.
 
             <br><br> We also add the trigger action invoke to the Cube, so when the berry interacts with it, the custom code is called :
         </p>
@@ -394,7 +395,7 @@ void OnEngineLoad(EngineEntity engine, Scene scene)
         <p>
             Now the next step will be to add a basic UI to the scene. <code>UICanvas</code> is the container for that, and it
             comes in two modes, <code>Overlay</code>, which draws to the screen like a regular HUD, and <code>WorldSpace</code>, which places content as an actual panel inside the 3D scene. (More information on both on the <code>UICanvas</code> page).
-            <br><br> Each canvas can hold text with a <code>TextRenderers</code> or images with <code>UISprites</code>.
+            <br><br> Each canvas can hold text with a <code>TextRenderer</code> or images with <code>UISprite</code>.
             <br><br> We'll build one of each canvas type here, starting with an Overlay HUD with a title with a timer and a heart icon. (Find online a simple <b>PNG</b> heart icon and put it in your Textures folder)
         </p>
 
@@ -493,12 +494,13 @@ public class FollowTarget : Behaviour
     public GameObject target;
     public Vector3 offset;
 
+    <span class="cm">//While the berry is not destroyed, move the nameplate over it. If it's destroyed, destroy the Canvas too</span>
     public override void Update(float deltaTime)
     {
         base.Update(deltaTime);
 
-        <span class="cm">//While the berry is not destroyed, move the nameplate over it. If it's destroyed, destroy the Canvas too</span>
-        if (target != null && !target.IsDestroyed)
+        <span class="cm">//Writing if(target) is exactly the same as doing if(target != null &amp;&amp; !target.IsDestroyed)</span>
+        if (target)
             transform.SetPosition(target.transform.Position + offset);
 
         else
@@ -508,7 +510,7 @@ public class FollowTarget : Behaviour
         </div>
 
         <div class="callout warn">
-            <div>The <code>FollowTarget.Update</code> is a good example on how to access <code>GameObject</code> properties. Before doing so, ALWAYS check if the object is not null and not already destroyed with <code>IsDestroyed</code>,
+            <div>The <code>FollowTarget.Update</code> is a good example on how to access <code>GameObject</code> properties. Before doing so, ALWAYS check if the object is not null and not already destroyed,
             otherwise you may get null reference exceptions. Even if the object is not null, it can already have been destroyed sooner this frame and some properties may become null in this case.</div>
         </div>
 
@@ -522,8 +524,8 @@ public class FollowTarget : Behaviour
         <hr class="divider" id="8">
 
 
-        <p>Now, the base tutorial is finished, you know the basics of the Engine and how to use its scenes. The pages <a href="Introduction/Persistence.html">Engine Persistence</a> and <a href="Introduction/SaveStates.html">Prevent Savestates crashes</a> provides useful
-            informations that are also recommended to know.</p>
+        <p>Now, the base tutorial is finished, you know the basics of the Engine and how to use its scenes. The pages <a href="Introduction/Persistence.html">Engine Persistence</a> and <a href="Introduction/SaveStates.html">
+            SpeedrunTool &amp; Savestates</a> provides useful informations that are also recommended to know.</p>
     </main>
 </div>
 

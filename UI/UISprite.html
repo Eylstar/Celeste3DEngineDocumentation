@@ -151,6 +151,11 @@ icon.SetAlpha(0.5f);</pre>
                 <td><span class="prop-type">void</span></td>
                 <td>Sets the rotation in degrees</td>
             </tr>
+            <tr class>
+                <td><span class="prop-name">Dispose()</span></td>
+                <td><span class="prop-type">void</span></td>
+                <td>Releases the GPU buffers of this sprite. Call it after <code>RemoveUISprite()</code> if you don't reuse the sprite (removing it doesn't dispose it). <code>ClearCanvas()</code> and destroying the Canvas already dispose it</td>
+            </tr>
             </tbody>
         </table>
 

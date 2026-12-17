@@ -21,6 +21,7 @@
             <span class="tag"> Class </span>
         </div>
 
+
         <p><code>LightingSettings</code> holds everything that applies to a Scene as a whole such as ambient light, directional light, shadow quality, and fog. Every <code>Scene3D</code> has one, you can get it with <code>Scene3D.GetLightingSettings()</code> and reapply your changes with <code>Scene3D.SetLightingSettings()</code>.
         </p>
 
@@ -50,7 +51,7 @@ myScene.SetLightingSettings(settings);</pre>
 
         <p>
             The directional light is the Scene's sun, or moon. Unlike <code>PointLight</code> and <code>ConeLight</code>, it isn't a <code>GameObject</code>, it doesn't have a position, and it shines with the same direction and strength across the entire Scene, exactly like sunlight does at the scale of a level. There's only ever one, controlled through <code>LightingSettings</code>.
-            <br><br> <code>DirectionalLightDirection</code> is the direction the light travels, not the direction pointing back at it. The default, <code>(-1, -1, -1)</code>, points down and to the side, like sunlight coming from above.
+            <br><br> <code>DirectionalLightDirection</code> is the direction the light travels, not the direction pointing back at it. The default, <code>(0.5, -0.8, -0.1)</code>, points down and to the side, like sunlight coming from above.
             <br><br> Setting this vector by hand works, but it's easier to use <code>SetDirectionalLightRotation()</code>, which takes Euler angles in degrees, ordered as Pitch, Yaw, Roll, the same convention <code>Transform</code> uses.
         </p>
 
@@ -78,13 +79,38 @@ settings.DirectionalLightDirection = new Vector3(0f, -1f, 0f);</pre>
         <p>
             The Engine has two separate shadow systems, The directional light uses a global shadow map, and each shadow casting <code>ConeLight</code> gets its own individual shadow map. <code>PointLight</code> never casts shadows.
             <br><br> <b>Directional shadows</b> - The shadows casted by the unique global directional light, toggled with <code>DirectionalLightCastsShadows</code>.
-            <code>shadowMapResolution</code> controls the quality of the shadow map. <code>shadowFarPlane</code> stops the shadows for rendering beyond a certain point. You can increase this value to render farther shadows, but as this decrease the texel density
+            <code>shadowMapResolution</code> controls the quality of the shadow map. <code>shadowFarPlane</code> stops the shadows for rendering beyond a certain point(a distance from the camera, in world units, <code>10</code> by default). You can increase this value to render farther shadows, but as this decrease the texel density
             in the shadow map, the quality will go lower (it's not recommended to go over 4096 for the <code>shadowMapResolution</code>).
             <br><br> <b>Spot light shadows</b> - each <code>ConeLight</code> with <code>CastsShadows</code> set to true gets its own shadow map, sized directly by <code>spotLightShadowMapResolution</code>. Its far plane is the light's own <code>range</code>, not <code>shadowFarPlane</code>.
             <br><br> <b>Shadows Tuning</b> - <code>shadowBias</code> pushes shadows slightly away from the surfaces that cast them. Too low and you get shadow acne, flickering self-shadowed patterns on lit surfaces,
             too high and shadows start detaching from their objects. <br><code>shadowStrength</code> controls how dark shadowed areas end up, 0 makes shadows invisible, 1 makes them fully dark. <br><code>shadowSoftness</code> tweaks how blur the edge of the shadows will be. A value of 0
             will results in very rough and aliased shadows, increasing it increases the blur effect. A value too high and the shadows will stop looking accurate at all. Recommended values are beetween 0 and 15.
             <br><br></p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-lang">Shadow settings for a small room vs a big outdoor level</span>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('pre').innerText)">Copier</button>
+            </div>
+            <pre><span class="cm">//Small interior, everything close to the camera</span>
+LightingSettings room = roomScene.GetLightingSettings();
+room.DirectionalLightCastsShadows = true;
+room.shadowMapResolution = 2048;
+room.shadowFarPlane = 8f;
+room.shadowBias = 0.02f;
+room.shadowSoftness = 1f;
+room.shadowStrength = 0.8f;
+roomScene.SetLightingSettings(room);
+
+<span class="cm">//Big outdoor level seen from far away</span>
+LightingSettings outdoor = outdoorScene.GetLightingSettings();
+outdoor.SetDirectionalLightRotation(new Vector3(50f, -35f, 0f));
+outdoor.shadowMapResolution = 4096;
+outdoor.shadowFarPlane = 40f;
+outdoor.shadowBias = 0.05f;
+outdoor.shadowSoftness = 2.5f;
+outdoorScene.SetLightingSettings(outdoor);</pre>
+        </div>
 
         <hr class="divider">
 
@@ -98,7 +124,7 @@ settings.DirectionalLightDirection = new Vector3(0f, -1f, 0f);</pre>
         </p>
 
         <div class="callout info">
-            <div>Skybox and HUD layer models ignore fog automatically, only World and Foreground layer models are affected.</div>
+            <div>Skybox and HUD layer models ignore fog automatically, only World and Foreground layer models are affected. The light of the PointLight and ConeLight fades into the fog too.</div>
         </div>
 
         <div class="code-block">
@@ -162,12 +188,12 @@ settings.heightFogDensity = 0f;</pre>
             <tr>
                 <td><span class="prop-name">spotLightShadowMapResolution</span></td>
                 <td><span class="prop-type">int</span></td>
-                <td>Actual resolution of each ConeLight's individual shadow map, default 1024</td>
+                <td>Actual resolution of each ConeLight's individual shadow map, default 2048</td>
             </tr>
             <tr>
                 <td><span class="prop-name">maxShadowedLights</span></td>
-                <td><span class="prop-type">float</span></td>
-                <td>The maximum number of ConeLight that can cast shadows at once.</td>
+                <td><span class="prop-type">int</span></td>
+                <td>The maximum number of ConeLight that can cast shadows at once, default 4.</td>
             </tr>
             <tr>
                 <td><span class="prop-name">shadowNearPlane</span></td>
@@ -177,7 +203,7 @@ settings.heightFogDensity = 0f;</pre>
             <tr>
                 <td><span class="prop-name">shadowFarPlane</span></td>
                 <td><span class="prop-type">float</span></td>
-                <td>Far clip plane for the directional light shadows, ConeLights use their own range instead, default 60</td>
+                <td>Far clip plane for the directional light shadows (distance from the camera in world units), default 10</td>
             </tr>
             <tr>
                 <td><span class="prop-name">shadowStrength</span></td>
@@ -187,12 +213,12 @@ settings.heightFogDensity = 0f;</pre>
             <tr>
                 <td><span class="prop-name">shadowSoftness</span></td>
                 <td><span class="prop-type">float</span></td>
-                <td>How far the shadow's soft edge samples spread, in shadow map texels. 0 gives a hard edge, higher values blur it further. Default 1.5</td>
+                <td>How far the shadow's soft edge samples spread, in shadow map texels. 0 gives a hard edge, higher values blur it further. Default 2</td>
             </tr>
             <tr>
                 <td><span class="prop-name">shadowBias</span></td>
                 <td><span class="prop-type">float</span></td>
-                <td>Small depth offset applied to shadow maps to reduce shadow acne, default 0.001</td>
+                <td>Small depth offset applied to shadow maps to reduce shadow acne, default 0.02</td>
             </tr>
             <tr>
                 <td><span class="prop-name">fogDensity</span></td>

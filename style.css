@@ -277,7 +277,6 @@ pre {
 .callout-icon { flex-shrink: 0; }
 .callout.info  { background: rgba(79,142,247,.08); border-color: var(--accent); color: #9ab8f7; }
 .callout.warn  { background: rgba(240,180,41,.08); border-color: var(--amber); color: #f0c96a; }
-.callout.tip   { background: rgba(61,214,140,.08); border-color: var(--green); color: #6ee0a8; }
 
 /* ── Properties table ── */
 .prop-table {
@@ -346,3 +345,16 @@ pre {
 .page-nav .pn-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
 .page-nav .pn-title { font-size: 14px; font-weight: 500; color: var(--text-head); }
 .page-nav .next { text-align: right; }
+
+.rev-del, .rev-del * { color: #ff6b6b !important; }
+del.rev-del, span.rev-del { text-decoration: line-through; text-decoration-color: rgba(255,107,107,.7); }
+.rev-add, .rev-add * { color: #3dd68c !important; }
+ins.rev-add { text-decoration: none; }
+div.rev-del, table.rev-del, tr.rev-del > td, pre.rev-del { background: rgba(255,107,107,.06); }
+div.rev-add, table.rev-add, tr.rev-add > td, pre.rev-add { background: rgba(61,214,140,.06); }
+div.rev-del.code-block { border-color: #ff6b6b; }
+div.rev-add.code-block { border-color: #3dd68c; }
+.rev-legend { font-size: 13px; padding: 10px 14px; margin: 0 0 24px; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-dim); }
+.rev-legend .rev-del, .rev-legend .rev-add { font-weight: 600; }
+
+del.rev-del + ins.rev-add { margin-left: .3em; }

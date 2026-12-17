@@ -22,11 +22,12 @@
                 <span class="tag"> Inherits from Monocle.Entity </span>
             </div>
 
+
             <p>The <code>EngineEntity</code> class is the one who will load the whole Engine. It represents the bridge beetween the Celeste/Monocle pipeline and this one and it's a Celeste Entity, placeable in Lönn. Having this Entity placed in a room will allow you to use the 3D Engine.
             <br>
             <p>The <code>EngineEntity</code> class handles the 3D scenes loading and unloading. Once the <code>EngineEntity</code> finishes to load his core data, it will call an <code>OnEngineLoad</code> event.
             Use it to start loading your mod content and code, and to create your main 3D Scene.
-            <br> Also, don't forget to Unsubscribe from the event, with <code>Removed</code> and <code>SceneEnd</code>.
+            <br> Also, don't forget to Unsubscribe from the event, with <code>Removed</code> and <code>SceneEnd</code>
 
             <br><br>To load a <code>Scene3D</code> create it first, then pass it to <code>EngineEntity.LoadScene</code>. It will automatrically unload the previous loaded <code>Scene3D</code> if there was any.</p>
 
@@ -130,7 +131,7 @@ public override void SceneEnd(Scene s)
                 <tr>
                     <td><span class="prop-name">GetCelesteScene</span></td>
                     <td><span class="prop-type">static Scene</span></td>
-                    <td>Gets the Celeste Scene the Engine is in </td>
+                    <td>Gets the Celeste Scene the Engine is in, or the current Celeste Scene if no engine is running</td>
                 </tr>
                 <tr>
                     <td><span class="prop-name">SetPersistence</span></td>
@@ -153,7 +154,7 @@ public override void SceneEnd(Scene s)
                 <tr>
                     <td><span class="prop-name">OnEngineLoad</span></td>
                     <td><span class="prop-type">EngineEntity, Scene</span></td>
-                    <td>Event invoked when the EngineEntity is added to a scene. Passes with it itself and the Celeste Scene</td>
+                    <td>Event invoked when the EngineEntity is added to a scene. Passes with it itself and the Celeste Scene. Never cleared by the Engine, always unsubscribe</td>
                 </tr>
                 </tbody>
             </table>

@@ -24,6 +24,8 @@
 
         <p><code>Skybox</code> is the GameObject that renders the sky of the scene, using a default sky texture. Every <code>Scene3D</code> creates and manages its own automatically when it loads,
             its constructor is internal, so you never create one yourself. You control it with <code>Scene3D.EnableSkybox()</code> and <code>Scene3D.ChangeSkyBox()</code>.
+            <br><br>Since it's created when the scene loads, <code>Scene3D.GetSkybox</code> returns null and <code>EnableSkybox()</code> does nothing before <code>EngineEntity.LoadScene()</code>. <br><code>ChangeSkyBox()</code> can be called before, the texture is applied when the scene loads (with a warning).
+            <br><br>The Skybox uses its own copy of the DefaultMaterial, so changing the DefaultMaterial with <code>Material.SetDefaultMaterial()</code> doesn't tint the sky.
         </p>
 
         <div class="callout warn">
@@ -56,7 +58,8 @@ sky.foregroundRendererEnabled = true;</pre>
         <h2 class="noBorder">Skybox Texture's Cubemap </h2>
 
         <p>
-            The Skybox isn't a special rendering mode, it's a regular cube model with a huge scale and fixed on the main rendering <code>Camera3D</code> position, rendered with a single flat texture like any other <code>MeshRenderer</code>, but inside out.
+            The Skybox isn't a special rendering mode, it's a regular cube model with a huge scale and fixed on the main rendering <code>Camera3D</code> position,
+            rendered with a texture like any <code>MeshRenderer</code>, but inside out.
             The <code>SkyBox</code> texture is just one texture laid out to wrap around all six faces of that cube, the same way you'd unfold a cardboard box flat before folding it back up. </p>
 
         <div class="callout info">

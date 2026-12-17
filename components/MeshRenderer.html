@@ -64,7 +64,7 @@ renderer.ChangeLayer(ModelLayer.Foreground);
 <span class="cm">//Creates a new Material and assigns it to the MeshRenderer</span>
 Material mat = new Material();
 mat.Shininess = 3f;
-mat.tint = new Vector3(0.8f, 0.8f, 0.8f);
+mat.Color = new Vector3(0.8f, 0.8f, 0.8f);</ins>
 crate.GetComponent&lt;MeshRenderer&gt;().SetMaterial(mat);</pre>
         </div>
 
@@ -79,9 +79,10 @@ crate.GetComponent&lt;MeshRenderer&gt;().SetMaterial(mat);</pre>
 
         <p>The Layer of the object works a bit differently, depending if you're in <code>IsHDMode</code> or not (see <code>Renderer3D</code>), especially if you want to mix 3D rendering and Celeste base Rendering. <br><br>
             In non HD mode (or pixel art rendering) the <code>World</code> Layer draws objects beetween the stylegrounds and the Celeste rendering, and the <code>Foreground</code> above the Celeste rendering, under some additional Celeste visual effects. <br>
-            <br>In HD mode, <code>World</code> renders behind everything except the <code>Skybox</code>, including stylegrounds, and <code>Foreground</code> renders above eveything. This is due to IL hooking and
+            <br>In HD mode, <code>World</code> renders behind everything except the <code>Skybox</code>(including stylegrounds), and <code>Foreground</code> renders above eveything. This is due to IL hooking and
             3D pipeline limitations.
-            <br><br> <code>HUD</code> in both cases renders above everything else. This is useful if you want to display models in a set position of the screen. Instanciating an HUD model is done with Screen-space coordinates,
+            <br><br>In both modes, <code>Foreground</code> models cast shadows on the <code>World</code> like any other model.
+            <br><br> <code>HUD</code> layer value, in both cases, renders above everything else. This is useful if you want to display models in a set position of the screen. Instanciating an HUD model is done with Screen-space coordinates,
             adjusted for a 1920x1080 screen with <code>Scene3D.AddHUDObject</code>. Your screen resolution doesn't matter here, just use a 1920x1080 ratio (for example 960:540 will always be in the middle) and the Z value represents how close of the screen the object will be.
         </p>
 
@@ -153,9 +154,9 @@ mainScene.AddHUDObject(compass);</pre>
                 <td>Whether this Model receives shadows, default true</td>
             </tr>
             <tr>
-                <td><span class="prop-name">receivesShadows</span></td>
+                <td><span class="prop-name">isFrustumCulled</span></td>
                 <td><span class="prop-type">bool</span></td>
-                <td>Whether this Model receives shadows, default true</td>
+                <td>Whether this Model is skipped when it's outside of the rendering camera view, default true</td>
             </tr>
             <tr>
                 <td><span class="prop-name">useWind</span></td>
@@ -164,7 +165,7 @@ mainScene.AddHUDObject(compass);</pre>
             </tr>
             <tr>
                 <td><span class="prop-name">windMultiplier</span></td>
-                <td><span class="prop-type">bool</span></td>
+                <td><span class="prop-type">float</span></td>
                 <td>The strength multiplier for the wind effect on this Model. Default 1</td>
             </tr>
             <tr>
@@ -193,7 +194,7 @@ mainScene.AddHUDObject(compass);</pre>
             <tr>
                 <td><span class="prop-name">ChangeModel(string newModelPath)</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Changes the model of this Model at runtime</td>
+                <td>Changes the model of this Model at runtime. The OBJ texture is reloaded with it</td>
             </tr>
             <tr>
                 <td><span class="prop-name">ChangeLayer(ModelLayer newLayer)</span></td>
@@ -203,12 +204,17 @@ mainScene.AddHUDObject(compass);</pre>
             <tr>
                 <td><span class="prop-name">GetMaterial()</span></td>
                 <td><span class="prop-type">Material</span></td>
-                <td>Returns the Material of this Object</td>
+                <td>Returns the Material of this Object. If it is the DefaultMaterial, a copy is created for this object first</td>
+            </tr>
+            <tr>
+                <td><span class="prop-name">GetSharedMaterial()</span></td>
+                <td><span class="prop-type">Material</span></td>
+                <td>Returns the Material used for rendering, without copying it.</td>
             </tr>
             <tr>
                 <td><span class="prop-name">SetMaterial(Material mat)</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Sets the material for this Model, passing null resets it to the DefaultMaterial</td>
+                <td>Sets the material for this Model, passing null resets it to the DefaultMaterial. The same Material can be shared by several Models</td>
             </tr>
             <tr>
                 <td><span class="prop-name">GetLayer()</span></td>

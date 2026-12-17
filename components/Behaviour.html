@@ -53,24 +53,17 @@ prop.AddComponent(new RotatingProp());</pre>
         <h2 class="noBorder"> Life Cycle </h2>
 
         <p><br>A Behaviour follows the same 5 steps as its owning object, <code>Added</code>, <code>Start</code>, <code>Update</code>, <code>Render</code> and <code>Removed</code>, called at the same time as the matching <code>GameObject</code> step. None of these need to be overridden, only override the ones your logic actually needs.
-            <br><br> <code>Added</code> is called once, at the moment the Behaviour's object is added to the Scene with <code>Scene3D.AddGameObject</code>. Scene references may still be unavailable at this point, so use them with caution.
+            <br><br> <code>Added</code> is called once, at the moment the Behaviour's object is added to the Scene with <code>Scene3D.AddGameObject</code>(or at the moment the Behaviour is added with <code>AddComponent()</code> if its object is already in the Scene). Scene references may still be unavailable at this point, so use them with caution.
             <br><br> <code>Start</code> is called once, right before this Behaviour's very first <code>Update</code>. It always runs on the same frame as that first Update, whether the <code>Behaviour</code> existed on the <code>GameObject</code> from the start or was added later at runtime.
             <br><br> <code>Update</code> runs every frame after <code>Start</code> has run, at the same rate as the rest of the Scene.
             <br><br> <code>Render</code> runs every frame, after every GameObject's <code>Update</code> step has completed for that frame.
-            <br><br> <code>Removed</code> is called once, when the <code>GameObject</code> holding this <code>Behaviour</code> is destroyed.
+            <br><br> <code>Removed</code> is called once, when the <code>GameObject</code> holding this <code>Behaviour</code> is destroyed, or when the Behaviour itself is removed from it.
         </p>
 
         <div class="callout info">
             <div>Setting <code>enabled</code> to false stops both <code>Start</code>, <code>Update</code> and <code>Render</code> from being called for this Behaviour. Re-enabling it later will trigger <code>Start</code> on the next Update if it had not run yet.</div>
         </div>
 
-        <div class="callout warn">
-            <div><code>Added()</code> is only called for Behaviours already attached to a <code>GameObject</code> at the moment that object is added to the Scene. If you use <code>AddComponent()</code> to attach a new Behaviour to a GameObject that is already in the Scene, <code>Added()</code> will not be called for it, only <code>Start</code>, <code>Update</code> and <code>Render</code> will run normally.</div>
-        </div>
-
-        <div class="callout warn">
-            <div><code>Removed()</code> is only called when the entire GameObject is destroyed with <code>GameObject.Destroy()</code>. Removing a single Behaviour from a GameObject that stays alive, with <code>RemoveComponent()</code>, <code>RemoveFirstFoundComponent()</code> or <code>RemoveAllComponents()</code>, does not call <code>Removed()</code> on it.</div>
-        </div>
 
         <hr class="divider">
 
@@ -128,7 +121,7 @@ prop.AddComponent(new RotatingProp());</pre>
             <tr>
                 <td><span class="prop-name">Added()</span></td>
                 <td><span class="prop-type">virtual void</span></td>
-                <td>Called when the GameObject is added to the Scene, the Scene and its 3D models may still not be loaded by the Engine at this point</td>
+                <td>Called when the GameObject is added to the Scene, or when this Behaviour is added to a GameObject already in a Scene, the Scene and its 3D models may still not be loaded by the Engine at this point</td>
             </tr>
             <tr>
                 <td><span class="prop-name">Start()</span></td>
@@ -148,7 +141,7 @@ prop.AddComponent(new RotatingProp());</pre>
             <tr>
                 <td><span class="prop-name">Removed()</span></td>
                 <td><span class="prop-type">virtual void</span></td>
-                <td>Called when the GameObject is removed from the Scene</td>
+                <td>Called when the GameObject is removed from the Scene, or when this Behaviour is removed from its GameObject</td>
             </tr>
             </tbody>
         </table>

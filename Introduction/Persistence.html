@@ -23,16 +23,34 @@
 
 
         <div class="callout info">
-            <div>If you want to make a full 3D game with no Celeste gameplay/interaction you can skip this section. <br>It's only suited for cases where you want to play in 3D and in Celeste simultaneously, or if you use the Engine as a graphic tool/decoration,
-                and the visual needs persistence beetween rooms (3D background for example, although sometimes having one engine and one loading entity per room might be better).</div>
+            <div>If you want to make a full 3D game with no Celeste gameplay/interaction you can skip this section. <br>It's only suited for cases where you want to play in 3D and in Celeste simultaneously,
+                or if you use the Engine as a graphic tool/decoration,
+                and the visual needs persistence beetween rooms (3D background for example).</div>
         </div>
 
         <p>
             Right now, everything we built only runs once, the first time this room loads. If the player leaves and comes back, the Engine gets destroyed and rebuilt from scratch, and <code>OnEngineLoad</code> fires again, running our whole setup a second time.
+            Same thing when the player dies, the room reloads, so the engine and your scene are fully reloaded too.
             For a single room scene, that's completely fine.
-            <br><br> If you want the same Engine, with everything already in it, to follow the player across multiple rooms without rebuilding, mark it as <code>persistent</code> in Lönn.
-            That's it, no code needed, the Engine and everything in its Scene just keeps existing as the player moves around.
+            <br><br>A "non-persistent" engine is made for <b>one room</b>. If you need 3D in several rooms but each room has its own scene (a different 3D background per room for example), you don't have to make the engine persistent,
+            you can place one <code>EngineEntity</code> and one loading Entity in each room.
+
+        <div class="callout info">
+            <div>Placing two <code>EngineEntity</code> in the <b>same</b> room is still not supported, only one per room. And if the engine of the room you come from is persistent, it keeps running and the engine placed in the next room removes itself.</div>
+        </div>
+
+        <div class="callout warn">
+            <div><code>OnEngineLoad</code> is a static event, and it's not cleared anymore when the engine is cleaned. So every loading Entity <b>must</b> unsubscribe in its <code>Removed</code> and <code>SceneEnd</code>, like in the tutorial.
+                If you forget it, the loading Entity of the previous room will still be subscribed when the next room's engine loads, and both scenes will be built one after the other.</div>
+        </div>
+
+            <br>But if you want the same Engine, with everything already in it, to follow the player across multiple rooms without rebuilding, mark it as <code>persistent</code> in Lönn.
+            That's it, no code needed, the Engine and everything in its Scene just keeps existing as the player moves around.<br>You can also change the peristent flag at runtime with <code>SetPersistence</code>.
         </p>
+
+
+
+
 
         <div class="callout warn">
             <div><code>persistent</code> only means "survives moving between rooms". It doesn't mean your scene is saved to disk or remembered after a save and quit, that's a different problem, covered right below.</div>

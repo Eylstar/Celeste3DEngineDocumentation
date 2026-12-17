@@ -67,6 +67,13 @@ void SetupScene()
 }</pre>
         </div>
 
+        <p>You can build almost everything in your scene before calling <code>EngineEntity.LoadScene()</code>, but a few things only exist once the scene is loaded, the Skybox and the <code>CollisionSystem</code> mostly.
+            The <code>OnSceneLoad</code> event can be used for when you need to use these.</p>
+
+
+        <div class="callout info">
+            <div><code>ChangeSkyBox()</code> works before the load (for backwards compatibility), the texture is kept and applied when the scene loads, but it logs a warning. <code>EnableSkybox()</code> and <code>GetSkybox</code> really need the scene to be loaded.</div>
+        </div>
 
         <hr class="divider">
 
@@ -112,11 +119,12 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
         The <code>Scene3D</code> also places and set its Skybox with the default sky Texture and initialize its <code>CollisionSystem</code> and <code>Renderer3D</code>.</p>
 
         <div class="callout info">
-            <div><code>Skybox.Destroy()</code> is disabled by default. If you don't want to use a Skybox, use <code>Scene3D.EnableSkybox(false)</code> directly in your scene.</div>
+            <div><code>Skybox.Destroy()</code> is disabled by default. If you don't want to use a Skybox, use <code>Scene3D.EnableSkybox(false)</code> directly in your scene, after the scene is loaded.</div>
         </div>
 
         <p>Then, the Scene3D will call the <code>OnSceneLoad</code> event, that you can use to invoke code at this precise moment. And finally,
-            <code>Start()</code> will be called on every <code>GameObject</code> that was added before scene load, on the following Update tick.</p>
+            <code>Start()</code> will be called on every <code>GameObject</code> that was added before scene load, on the following Update tick.
+            <br>(A <code>GameObject</code> that is disabled (<code>enabled = false</code>) at this moment doesn't start, its <code>Start()</code> waits until the first Update where it's enabled.</p>
 
         <div class="callout warn">
             <div>Note that the <code>Behaviour</code> functions <code>Added()</code> will be called at the exact moment the object is added, even if it's before the scene load.
@@ -130,8 +138,7 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
             (since <code>EngineEntity</code> is a Celeste Entity).
 
             <br><br>At the start of every <code>Update()</code> loop, <code>Start()</code> will be called on every <code>GameObject</code> that was added during the previous frame.
-            Then <code>Update()</code> is called on every <code>GameObject</code> present in the scene, and the <code>AudioListener</code> position is updated.
-            <br>The <code>Renderer3D</code> will process every <code>Model3D</code> information, and store the result in the appropriate <code>RenderTarget2D</code> for later rendering.
+            Then <code>Update()</code> is called on every enabled <code>GameObject</code> present in the scene, and the <code>AudioListener</code> position is updated.
         </p>
 
 
@@ -145,11 +152,21 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
         </p>
 
         <div class="callout info">
-            <div>This loop is named <code>Render()</code> to follow Monocle/Celeste namings, even if here no real rendering is done. This loop is called
+            <div>This loop is named <code>Render()</code> to follow Monocle/Celeste namings, even if here no real 3D rendering is done here(the models are drawn by the <code>Renderer3D</code> during the Celeste Level rendering). This loop is called
                 exactly when the Celeste entities <code>Render()</code> code is called. It's the same as Update, called at the Celeste tick rate from <code>EngineEntity</code>. <br> If you need to visually debug things or draw a sprite at the moment <code>Render()</code> would be called in a celeste entity, it can be useful, like for the
                 collider and raycast debug draws, since it will always be drawn over the 3D World (in Celeste Entity.Render is called after Level.Render)
             </div>
         </div>
+
+            <h3>Pause</h3>
+
+            <p>The scene is paused when the Celeste pause menu is open, or when you call <code>SetPause(true)</code>. While paused, there is no <code>Start()</code>,<code>Update()</code> or <code>Render()</code> on the Behaviours and no collisions,
+                and every <code>AudioSource</code> is paused too. They resume where they were when the scene is unpaused. Both pauses are separated, so closing the Celeste pause menu doesn't unpause a scene you paused yourself.
+                The last 3D image stays on screen.</p>
+
+            <div class="callout warn">
+                <div>Since no <code>Behaviour</code> is updated while the scene is paused, you can't unpause the scene from a <code>Behaviour</code>. Do it from your Celeste Entity instead (your loading Entity for example), its <code>Update()</code> keeps running.</div>
+            </div>
 
 
         <hr class="divider">
@@ -241,7 +258,7 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
             <tr>
                 <td><span class="prop-name">GetSkybox</span></td>
                 <td><span class="prop-type">Skybox</span></td>
-                <td>Returns the Skybox object used in the scene</td>
+                <td>Returns the Skybox object used in the scene. Returns null before the scene is loaded</td>
             </tr>
             <tr>
                 <td><span class="prop-name">GetGameObjectsList</span></td>
@@ -251,7 +268,7 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
             <tr>
                 <td><span class="prop-name">AddGameObject</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Adds a GameObject to the scene</td>
+                <td>Adds a GameObject to the scene. Adding the same GameObject twice is ignored</td>
             </tr>
             <tr>
                 <td><span class="prop-name">AddGameObjects</span></td>
@@ -281,12 +298,12 @@ List&lt;GameObject&gt; movingEnemies = scene.FindAllByType&lt;EnemyMovement&gt;(
             <tr>
                 <td><span class="prop-name">SetPause</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Pauses or unpauses the scene update and rendering</td>
+                <td>Pauses or unpauses the scene update and Behaviour. Also pauses and resumes every AudioSource. Independent from the Celeste pause menu</td>
             </tr>
             <tr>
                 <td><span class="prop-name">EnableSkybox</span></td>
                 <td><span class="prop-type">void</span></td>
-                <td>Enables or disables the skybox rendering</td>
+                <td>Enables or disables the skybox rendering. Only works after the scene is loaded</td>
             </tr>
             <tr>
                 <td><span class="prop-name">ChangeSkyBox</span></td>

@@ -22,6 +22,7 @@
             <span class="tag"> Component </span>
         </div>
 
+
         <p><code>CollisionDetector</code> only experiences collisions and can't cause them. See the <code>CollisionSystem</code> page for the full picture of how it works together with <code>Collider3D</code>. Added to a GameObject like any other component with <code>AddComponent()</code>, it turns that GameObject into something that can be pushed by solid Colliders and notified about triggers.
             <br><br> A GameObject with only a <code>Collider3D</code> and no <code>CollisionDetector</code> is a static obstacle (or a trigger area), it blocks things but is never itself moved by the collision system. A <code>GameObject</code>
             with only a <code>CollisionDetector</code> and no <code>Collider3D</code> can be blocked by other things but doesn't block anything itself. Give it both if it needs to do both.
@@ -44,6 +45,9 @@ detector.onTriggerEnter += col => Logger.Info("Game", $"Entered {col.gameObject.
 <span class="cm">//Temporarily stop this detector from colliding with anything</span>
 detector.enabled = false;</pre>
         </div>
+
+        <p>Disabling a detector (or its whole GameObject) makes it leave every trigger it was inside : <code>onTriggerExit</code> is called for each of them right away. And if it's enabled again while still inside a trigger, <code>onTriggerEnter</code> is called again.
+            Same thing when the detector, the trigger or one of their GameObjects is removed or destroyed. So every <code>onTriggerEnter</code> always gets its matching <code>onTriggerExit</code>.</p>
 
         <div class="callout info">
             <div>Debug gizmos (the center and range spheres drawn when <code>debugDrawCenter</code> or <code>debugDrawDistance</code> are true) still show up for a disabled Detector, even though it no longer participates in any collision checks while <code>enabled</code> is false.</div>
